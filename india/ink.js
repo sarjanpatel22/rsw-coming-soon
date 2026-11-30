@@ -1,10 +1,10 @@
 // ---------- RSW coming soon, India: the movie teaser ----------
-// The same teaser as the main page, made Indian: a cold open, then a run of brush-painted shots that
-// never quite repeats. RSW in sindoor red with a round "ટૂંક સમયમાં" stamp, then શક્તિ in haldi gold,
-// a saffron sun and एक और, in a new order each time round. Words in Gujarati and Hindi can't come
-// from stroke data, so broad brush passes sweep across them and only the word shows where the brush
-// has been. Marigold and rose petals drift through it all; music.js scores it. With reduced motion
-// the finished RSW frame shows at once and stays.
+// The same teaser as the main page, made Indian for a protein brand, in Hindi and English: a cold open,
+// then three brush-painted shots, round and round: RSW in red with a round "बहुत जल्द" stamp, Warli
+// figures training together (the community) and a saffron sun, Surya. Every painting gets a fresh
+// seed, so the brushwork never quite repeats. The Warli figures are drawn into a mask and painted in
+// by broad brush passes; the rest is brush strokes. Marigold and rose petals drift through it all;
+// music.js scores it. With reduced motion the finished RSW frame shows at once and stays.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
@@ -70,7 +70,75 @@
     return strokes;
   })();
 
-  // A text shot paints a word in an Indian script (see prepareText); its font size is the unit
+  // Warli, the tribal painting of the Gujarat and Maharashtra hills: figures of two triangles, a round
+  // head and stick limbs. Three of them train here: an overhead press, a sprint and a flex. They're
+  // drawn into the mask in solid white, then painted in by two broad brush passes each.
+  const WARLI = [
+    {
+      x: -1.05,
+      limbs: [
+        [[-0.13, 0.21], [-0.27, 0.08], [-0.25, -0.12]], // arms up, pressing
+        [[0.13, 0.21], [0.27, 0.08], [0.25, -0.12]],
+        [[-0.42, -0.13], [0.42, -0.13]], // the bar
+        [[-0.07, 0.65], [-0.18, 0.82], [-0.2, 1], [-0.27, 1]], // legs braced
+        [[0.07, 0.65], [0.18, 0.82], [0.2, 1], [0.27, 1]],
+      ],
+      dots: [[-0.37, -0.13, 0.07], [0.37, -0.13, 0.07]], // the plates
+    },
+    {
+      x: 0,
+      limbs: [
+        [[-0.13, 0.21], [-0.26, 0.33], [-0.35, 0.22]], // the back arm swinging
+        [[0.13, 0.21], [0.28, 0.15], [0.33, 0.01]], // the front arm driving up
+        [[0.07, 0.65], [0.25, 0.74], [0.23, 0.95], [0.3, 0.97]], // the front knee up
+        [[-0.07, 0.65], [-0.2, 0.82], [-0.38, 0.88]], // the back leg pushing off
+      ],
+    },
+    {
+      x: 1.05,
+      limbs: [
+        [[-0.13, 0.21], [-0.33, 0.2], [-0.33, 0.01]], // a double-biceps flex
+        [[0.13, 0.21], [0.33, 0.2], [0.33, 0.01]],
+        [[-0.07, 0.65], [-0.16, 1], [-0.23, 1]],
+        [[0.07, 0.65], [0.16, 1], [0.23, 1]],
+      ],
+      dots: [[-0.33, -0.01, 0.04], [0.33, -0.01, 0.04]], // the fists
+    },
+  ];
+  function drawWarli(g) {
+    const { H } = layout;
+    g.fillStyle = g.strokeStyle = '#fff';
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.lineWidth = 0.05 * H;
+    for (const figure of WARLI) {
+      const at = (u, v) => [layout.x(figure.x + u), layout.y(v)];
+      const path = (points, close) => {
+        g.beginPath();
+        g.moveTo(...at(...points[0]));
+        for (const q of points.slice(1)) g.lineTo(...at(...q));
+        if (close) g.closePath();
+      };
+      const dot = (u, v, r) => {
+        g.beginPath();
+        g.arc(...at(u, v), r * H, 0, Math.PI * 2);
+        g.fill();
+      };
+      dot(0, 0.09, 0.075); // the head
+      path([[-0.14, 0.2], [0.14, 0.2], [0, 0.43]], true); // the chest: a triangle pointing down
+      g.fill();
+      path([[0, 0.43], [-0.13, 0.66], [0.13, 0.66]], true); // the hips: one pointing up
+      g.fill();
+      for (const limb of figure.limbs) {
+        path(limb);
+        g.stroke();
+      }
+      for (const [u, v, r] of figure.dots ?? []) dot(u, v, r);
+    }
+  }
+  // Two broad passes down each figure, its left half then its right
+  const WARLI_PASSES = WARLI.flatMap(({ x }) => [-0.21, 0.21].map((dx) => ({ ms: 360, gap: 60, pts: [[x + dx, -0.26, 0.7], [x + dx * 1.04, 0.4, 1], [x + dx, 1.08, 0.8]] })));
+
   const SHOTS = {
     rsw: {
       strokes: RSW,
@@ -79,23 +147,26 @@
       middle: (w, h) => (w < h ? 0.4 : 0.42),
       brush: 0.2,
       gap: 1.6,
-      ink: 'sindoor',
+      ink: 'red',
       seal: true,
       hold: 6000,
       label: '',
       line: 'The awakening begins soon.',
-      small: 'Coming soon',
+      small: 'Protein · Coming soon',
     },
-    shakti: {
-      text: { str: 'શક્તિ', font: 'Shrikhand' },
-      size: (w, h) => Math.min(h * 0.34, w * 0.3),
+    warli: {
+      strokes: WARLI_PASSES,
+      mask: drawWarli,
+      box: { left: -1.5, right: 1.5, top: -0.22, bottom: 1.02 },
+      size: (w, h) => Math.min(h * 0.4, w * 0.3),
       middle: () => 0.42,
-      gap: 0.35,
-      ink: 'haldi',
-      hold: 4500,
-      label: '<span class="k" lang="gu">શક્તિ</span>Shakti',
-      line: 'Power you can trust.',
-      small: 'Lab-tested · Every batch',
+      brush: 0.48,
+      gap: 0.3,
+      ink: 'rice',
+      hold: 4800,
+      label: '<span class="k" lang="hi">वारली</span>Warli',
+      line: 'Find your tribe.',
+      small: 'Warriors · Community',
     },
     surya: {
       strokes: SUN,
@@ -104,25 +175,16 @@
       middle: () => 0.47,
       brush: 0.075,
       center: true, // the words sit inside the sun…
-      centerMinHeight: 520, // …unless the screen is too short, then under it
+      centerMinHeight: 520, // …unless the screen is too short or they don't fit, then under it
       copyWidth: 0.48,
+      inner: 0.245, // the ring's inside, less a margin: the words keep within this radius
+      spray: 0.14, // how far past their tips the rays fling ink, for when the words sit under the sun
       gap: 0.7,
       ink: 'saffron',
       hold: 4800,
-      label: '<span class="k" lang="gu">સૂર્ય</span>Surya',
+      label: '<span class="k" lang="hi">सूर्य</span>Surya',
       line: 'Rise before the sun.',
-      small: 'Discipline · <span lang="gu">શિસ્ત</span>',
-    },
-    ekaur: {
-      text: { str: 'एक और', font: 'Yatra One' },
-      size: (w, h) => Math.min(h * 0.34, w * 0.26),
-      middle: () => 0.42,
-      gap: 0.35,
-      ink: 'sindoor',
-      hold: 4500,
-      label: '<span class="k" lang="hi">एक और</span>Ek aur',
-      line: 'Ek aur rep.',
-      small: 'One more. Always.',
+      small: 'Discipline · <span lang="hi">अनुशासन</span>',
     },
   };
   // When each stroke starts: the brush lifts for a moment between strokes
@@ -133,34 +195,13 @@
       t += stroke.ms + (stroke.gap ?? 110);
     }
   }
-  for (const shot of Object.values(SHOTS)) if (shot.strokes) timeStrokes(shot);
+  for (const shot of Object.values(SHOTS)) timeStrokes(shot);
+  if (window.RSW_ONLY) SHOTS.rsw.hold = Infinity; // painted once, then it stays
 
-  // A word in an Indian script can't be drawn from stroke data, so it's painted the other way round:
-  // three broad brush passes sweep across it, zigzagging down, and only the parts of the word they've
-  // touched show. Its box comes from the font's own measurements (a unit is the font size, the
-  // baseline is at 0), its passes from the box.
-  function prepareText(shot) {
-    const g = document.createElement('canvas').getContext('2d');
-    g.font = `100px "${shot.text.font}"`;
-    const m = g.measureText(shot.text.str);
-    const half = m.width / 200;
-    const top = -m.actualBoundingBoxAscent / 100;
-    const bottom = m.actualBoundingBoxDescent / 100;
-    const band = (bottom - top) / 3;
-    shot.box = { left: -half, right: half, top, bottom };
-    shot.brush = band * 1.45; // the passes overlap, so no gaps show between them
-    shot.strokes = [0, 1, 2].map((i) => {
-      const y = top + band * (i + 0.5);
-      const pts = [-half - 0.08, -half * 0.35, half * 0.35, half + 0.08].map((x, k) => [x, y + (k % 2 ? 0.03 : -0.03), k === 0 ? 0.7 : k === 3 ? 0.55 : 1]);
-      return { ms: Math.round(420 + 120 * half), pts: i % 2 ? pts.reverse() : pts };
-    });
-    timeStrokes(shot);
-  }
-
-  // Hair colours: sindoor red, haldi (turmeric) gold, saffron
+  // Hair colours: red, rice-paste white (what Warli is painted in), saffron
   const INKS = {
-    sindoor: (shade) => `rgb(${Math.round(lerp(150, 225, shade))} ${Math.round(lerp(10, 30, shade))} ${Math.round(lerp(22, 40, shade))})`,
-    haldi: (shade) => `rgb(${Math.round(lerp(196, 255, shade))} ${Math.round(lerp(128, 196, shade))} ${Math.round(lerp(8, 48, shade))})`,
+    red: (shade) => `rgb(${Math.round(lerp(150, 225, shade))} ${Math.round(lerp(10, 30, shade))} ${Math.round(lerp(22, 40, shade))})`,
+    rice: (shade) => `rgb(${Math.round(lerp(214, 250, shade))} ${Math.round(lerp(204, 244, shade))} ${Math.round(lerp(186, 230, shade))})`,
     saffron: (shade) => `rgb(${Math.round(lerp(214, 255, shade))} ${Math.round(lerp(78, 136, shade))} ${Math.round(lerp(10, 36, shade))})`,
   };
 
@@ -175,14 +216,26 @@
   // Lays a shot out on this screen. On a short screen (a phone on its side) the art shrinks and
   // moves up until it and its words fit between the small print at the top and bottom.
   const EDGE = 56; // px kept clear for the small print, top and bottom
-  function measure(shot) {
+  // Whether every row of the words, centred on the art as they are, keeps inside a circle of radius R
+  function inRing(R) {
+    const copy = $('.copy');
+    const box = copy.getBoundingClientRect();
+    const scale = box.width / copy.offsetWidth; // the slow camera push
+    const cx = box.left + box.width / 2;
+    const cy = box.top + box.height / 2;
+    return [words.label, words.line, words.small].every((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [...range.getClientRects()].every((r) => Math.hypot(Math.max(cx - r.left, r.right - cx), Math.max(cy - r.top, r.bottom - cy)) <= R * scale);
+    });
+  }
+  function measure(shot, center = Boolean(shot.center) && innerHeight >= (shot.centerMinHeight ?? 0)) {
     const w = innerWidth;
     const h = innerHeight;
     const { box } = shot;
-    // Words inside the art only where there's room for them: the sun's ring is small on a short screen
-    const center = Boolean(shot.center) && h >= (shot.centerMinHeight ?? 0);
     const words = center ? 0 : h < 520 ? 64 : 96; // the words' height under the art
-    const tall = (unit) => (box.bottom - box.top + shot.brush) * unit; // the art's height, brush included
+    const spray = center ? 0 : shot.spray ?? 0; // ink flung past the art, kept off the words and the small print
+    const tall = (unit) => (box.bottom - box.top + (shot.mask ? 0 : shot.brush) + 2 * spray) * unit; // the art's height, brush included (a mask cuts it)
     const below = (unit) => shot.brush * unit * (shot.gap ?? 1) + words;
     let H = shot.size(w, h); // one unit, CSS px
     while (H > 40 && 2 * EDGE + tall(H) + below(H) > h) H *= 0.95;
@@ -194,7 +247,7 @@
 
     set('--cy', `${cy}px`);
     set('--spot-y', `${((cy / h) * 100).toFixed(1)}%`);
-    let copyY = y(box.bottom) + brush * (shot.gap ?? 1);
+    let copyY = y(box.bottom) + brush * (shot.gap ?? 1) + spray * H;
     if (shot.seal) {
       // The seal sits by the W's foot, or tucks under it where the screen is too narrow
       const seal = Math.max(40, H * 0.2);
@@ -212,6 +265,9 @@
     set('--copy-y', `${(center ? cy : copyY).toFixed(1)}px`);
     if (center) set('--copy-w', `${(H * (shot.copyWidth ?? (h < 520 ? 0.64 : 0.74))).toFixed(1)}px`); // narrower in a small circle, clear of the ink
     else root.style.removeProperty('--copy-w');
+    root.classList.toggle('copy-center', center);
+    // Words inside the art only where they fit there: on a phone or a short laptop the sun's ring is too small
+    if (center && !inRing(shot.inner * H)) return measure(shot, false);
     return { w, h, H, x, y, brush, center, dpr: Math.min(devicePixelRatio || 1, 2) };
   }
 
@@ -368,16 +424,9 @@
   let glowLevel = 0;
   const GLOW = 0.42; // faint, so it reads as light on wet ink, not neon
 
-  // RSW, then the others in a new order each time round
+  // RSW, then the community, then the sun, and round again
   function nextKey() {
-    if (!queue.length) {
-      const rest = ['shakti', 'surya', 'ekaur'];
-      for (let i = rest.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [rest[i], rest[j]] = [rest[j], rest[i]];
-      }
-      queue = ['rsw', ...rest];
-    }
+    if (!queue.length) queue = Object.keys(SHOTS);
     return queue.shift();
   }
 
@@ -386,13 +435,13 @@
   const ease = (t, flick) => (flick ? t ** 1.5 : t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
   function paintTo(time) {
     const colour = INKS[shot.def.ink];
-    const text = Boolean(shot.def.text);
+    const masked = Boolean(shot.def.mask);
     let moved = 0;
     shot.strokes.forEach((stroke, i) => {
       if (stroke.done || time < stroke.start) return;
       if (!stroke.painter) {
-        stroke.painter = painter(stroke, shot.seed + i * 101, colour, text ? revealCtx : inkCtx);
-        if (i === 0 && !text) splatter(stroke.painter.first, 0, Math.PI * 2, 9, 0.12, stroke.painter.rand, colour); // the brush lands
+        stroke.painter = painter(stroke, shot.seed + i * 101, colour, masked ? revealCtx : inkCtx);
+        if (i === 0 && !masked) splatter(stroke.painter.first, 0, Math.PI * 2, 9, 0.12, stroke.painter.rand, colour); // the brush lands
         if (shot.key === 'rsw' && i === 4) rswSound.cue('build'); // the brush reaches the W: the music rises
       }
       const t = Math.min(1, (time - stroke.start) / stroke.ms);
@@ -400,11 +449,11 @@
       if (t === 1) {
         stroke.done = true;
         const tip = stroke.painter.last;
-        if (stroke.flick && !text) splatter(tip, Math.atan2(tip.ty, tip.tx), 0.7, 16, 0.32, stroke.painter.rand, colour);
+        if (stroke.flick && !masked) splatter(tip, Math.atan2(tip.ty, tip.tx), 0.7, 16, 0.32, stroke.painter.rand, colour);
       }
     });
-    // A text shot's ink is the brush's passes, cut to the word
-    if (text && moved) {
+    // A masked shot's ink is the brush's passes, cut to its shapes
+    if (masked && moved) {
       inkCtx.clearRect(0, 0, layout.w, layout.h);
       inkCtx.drawImage(reveal, 0, 0, layout.w, layout.h);
       inkCtx.globalCompositeOperation = 'destination-in';
@@ -428,27 +477,23 @@
   function beginShot(key, seed = Math.floor(Math.random() * 1e9), repaint = false) {
     const def = SHOTS[key];
     shot = { key, def, seed, strokes: def.strokes.map((s) => ({ ...s, painter: null, done: false })), startAt: clock, phase: 'paint', writtenAt: 0, leaveAt: 0, sheenAt: Infinity };
-    layout = measure(def);
-    inkCtx.clearRect(0, 0, layout.w, layout.h);
-    if (def.text) {
-      revealCtx.clearRect(0, 0, layout.w, layout.h);
-      maskCtx.clearRect(0, 0, layout.w, layout.h);
-      maskCtx.font = `${layout.H}px "${def.text.font}"`;
-      maskCtx.textAlign = 'center';
-      maskCtx.textBaseline = 'alphabetic';
-      maskCtx.fillStyle = '#fff';
-      maskCtx.fillText(def.text.str, layout.x(0), layout.y(0));
-    }
-    glow = null;
-    glowLevel = 0;
+    // The words first: measure() checks whether they fit inside the art
     words.label.innerHTML = def.label;
     words.line.textContent = def.line;
     words.small.innerHTML = def.small;
+    layout = measure(def);
+    inkCtx.clearRect(0, 0, layout.w, layout.h);
+    if (def.mask) {
+      revealCtx.clearRect(0, 0, layout.w, layout.h);
+      maskCtx.clearRect(0, 0, layout.w, layout.h);
+      def.mask(maskCtx);
+    }
+    glow = null;
+    glowLevel = 0;
     // A clean canvas comes back sharp at once, not fading in from the last shot's smoke
     view.style.transition = 'none';
     root.classList.remove('is-written', 'is-leaving');
     root.classList.toggle('is-seal', Boolean(def.seal));
-    root.classList.toggle('copy-center', layout.center);
     void view.offsetWidth;
     view.style.transition = '';
     if (!repaint) rswSound.cue('paint', key);
@@ -835,11 +880,8 @@
     enter();
   });
 
-  // Fonts first, so the words don't swap typefaces mid-reveal. The Gujarati and Hindi display fonts
-  // are only drawn on canvas, so nothing on the page asks for them: load them by hand.
-  const canvasFonts = Object.values(SHOTS).filter((shot) => shot.text).map((shot) => document.fonts?.load(`100px "${shot.text.font}"`, shot.text.str));
-  Promise.all([document.fonts?.ready, ...canvasFonts]).catch(() => {}).then(() => {
-    for (const shot of Object.values(SHOTS)) if (shot.text) prepareText(shot);
+  // Fonts first, so the words don't swap typefaces mid-reveal
+  (document.fonts?.ready ?? Promise.resolve()).then(() => {
     setup();
     seedPetals();
     if (still) drawPetals(0);
