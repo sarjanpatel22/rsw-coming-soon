@@ -1,10 +1,11 @@
 // ---------- RSW coming soon, India: the movie teaser ----------
 // The same teaser as the main page, made Indian for a protein brand, in Hindi and English: a cold open,
-// then three brush-painted shots, round and round: RSW in red with a round "बहुत जल्द" stamp, Warli
-// figures training together (the community) and a saffron sun, Surya. Every painting gets a fresh
-// seed, so the brushwork never quite repeats. The Warli figures are drawn into a mask and painted in
-// by broad brush passes; the rest is brush strokes. Marigold and rose petals drift through it all;
-// music.js scores it. With reduced motion the finished RSW frame shows at once and stays.
+// then three brush-painted shots, round and round: the RSW logo (the Beast Mask) in red with a round
+// "बहुत जल्द" stamp, whose eye opens in saffron on the drop and throws out a burst of petals; Warli
+// figures training together (the community); and a saffron sun, Surya. Every painting gets a fresh
+// seed, so the brushwork never quite repeats. The logo and the Warli figures are drawn into a mask and
+// painted in by broad brush passes; the sun is brush strokes. Marigold and rose petals drift through it
+// all; music.js scores it. With reduced motion the finished logo frame shows at once and stays.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
@@ -12,6 +13,7 @@
   const push = $('.push');
   const view = $('.ink');
   const glowOnBeat = $('.beat');
+  const eye = $('.eye');
   const backCanvas = $('.petals-back');
   const frontCanvas = $('.petals-front');
   const words = { label: $('.label'), line: $('.line'), small: $('.soon') };
@@ -34,19 +36,28 @@
   // Strokes are [x, y, pressure] in the shot's own units, ms is how long the brush takes, flick
   // throws ink off the end and load gives a long stroke more ink. size() is a unit in px, brush
   // the brush's width in units, gap the space above the words in brush widths.
-  const RSW = [
-    // R
-    { ms: 430, pts: [[0.1, 0, 0.5], [0.12, 0.1, 0.95], [0.11, 0.45, 1], [0.1, 0.8, 0.92], [0.09, 1, 0.55], [0.08, 1.06, 0.12]] },
-    { ms: 540, pts: [[0.12, 0.03, 0.3], [0.3, -0.01, 0.75], [0.52, 0.03, 0.88], [0.66, 0.16, 0.92], [0.64, 0.32, 0.85], [0.5, 0.44, 0.72], [0.3, 0.5, 0.55], [0.18, 0.52, 0.3]] },
-    { ms: 400, flick: true, pts: [[0.26, 0.5, 0.4], [0.38, 0.62, 0.9], [0.52, 0.78, 1], [0.66, 0.94, 0.85], [0.78, 1.03, 0.45], [0.9, 1.06, 0.08]] },
-    // S
-    { ms: 780, flick: true, at: 1.03, pts: [[0.62, 0.12, 0.3], [0.52, 0.03, 0.6], [0.32, 0, 0.8], [0.12, 0.08, 0.86], [0.06, 0.24, 0.9], [0.16, 0.4, 0.95], [0.38, 0.5, 1], [0.56, 0.62, 1], [0.62, 0.78, 0.9], [0.52, 0.94, 0.75], [0.3, 1, 0.58], [0.08, 0.95, 0.38], [0, 0.86, 0.1]] },
-    // W: hard down-strokes, quick dry up-strokes
-    { ms: 360, at: 1.84, pts: [[0, 0, 0.5], [0.06, 0.3, 0.95], [0.14, 0.7, 1], [0.21, 0.97, 0.6], [0.23, 1.02, 0.2]] },
-    { ms: 250, at: 1.84, pts: [[0.21, 0.98, 0.2], [0.28, 0.7, 0.42], [0.36, 0.42, 0.4], [0.43, 0.22, 0.22]] },
-    { ms: 360, at: 1.84, pts: [[0.41, 0.24, 0.45], [0.48, 0.55, 0.95], [0.56, 0.85, 0.95], [0.62, 1, 0.55], [0.64, 1.03, 0.18]] },
-    { ms: 320, flick: true, at: 1.84, pts: [[0.62, 0.99, 0.2], [0.72, 0.66, 0.45], [0.83, 0.3, 0.42], [0.92, 0.05, 0.3], [0.96, -0.04, 0.06]] },
-  ].map(({ at = 0, pts, ...stroke }) => ({ ...stroke, pts: pts.map(([x, y, p]) => [x + at, y, p]) }));
+  // The RSW logo, the Beast Mask: its own vector shapes, from the <symbol> in index.html. One unit is
+  // the logo's height. It's drawn into the mask in solid white, then painted in by five broad passes
+  // of the brush, top to bottom, turning back at each end.
+  const LOGO = { w: 531.92 / 380.71, paths: [...document.querySelectorAll('#rsw-logo path')].map((p) => new Path2D(p.getAttribute('d'))) };
+  function drawLogo(g) {
+    const s = layout.H / 380.71; // the symbol's units to px
+    g.save();
+    g.translate(layout.x(0), layout.y(0));
+    g.scale(s, s);
+    g.fillStyle = g.strokeStyle = '#fff';
+    g.lineWidth = 1.2; // the shapes meet edge to edge: a thin stroke closes the hairline seams between them
+    g.lineJoin = 'round';
+    for (const path of LOGO.paths) {
+      g.fill(path);
+      g.stroke(path);
+    }
+    g.restore();
+  }
+  const LOGO_PASSES = [0.08, 0.29, 0.5, 0.71, 0.92].map((v, i) => {
+    const [a, b] = i % 2 ? [LOGO.w + 0.14, -0.14] : [-0.14, LOGO.w + 0.14];
+    return { ms: 400, gap: 50, pts: [[a, v - 0.02, 0.8], [lerp(a, b, 0.5), v + (i % 2 ? -0.025 : 0.025), 1], [b, v + 0.01, 0.85]] };
+  });
 
   // The sun: a circle swept once round, then its twelve rays flicked out one by one
   const SUN = (() => {
@@ -141,12 +152,15 @@
 
   const SHOTS = {
     rsw: {
-      strokes: RSW,
-      box: { left: 0.08, right: 2.8, top: -0.04, bottom: 1.06 },
-      size: (w, h) => Math.min(h * 0.36, w * 0.29),
+      strokes: LOGO_PASSES,
+      mask: drawLogo,
+      box: { left: 0, right: LOGO.w, top: 0, bottom: 1 },
+      size: (w, h) => Math.min(h * 0.4, w * 0.5),
       middle: (w, h) => (w < h ? 0.4 : 0.42),
-      brush: 0.2,
-      gap: 1.6,
+      brush: 0.32,
+      gap: 1,
+      build: 3, // the pass that starts the music's riser
+      eye: { cx: 0.7166, cy: 0.6087, w: 0.3402, h: 0.2473 }, // the mask's oval, in units
       ink: 'red',
       seal: true,
       hold: 6000,
@@ -261,6 +275,12 @@
       set('--seal', `${seal.toFixed(1)}px`);
       set('--seal-x', `${sealX.toFixed(1)}px`);
       set('--seal-y', `${sealY.toFixed(1)}px`);
+    }
+    if (shot.eye) {
+      set('--eye-x', `${x(shot.eye.cx).toFixed(1)}px`);
+      set('--eye-y', `${y(shot.eye.cy).toFixed(1)}px`);
+      set('--eye-w', `${(shot.eye.w * H).toFixed(1)}px`);
+      set('--eye-h', `${(shot.eye.h * H).toFixed(1)}px`);
     }
     set('--copy-y', `${(center ? cy : copyY).toFixed(1)}px`);
     if (center) set('--copy-w', `${(H * (shot.copyWidth ?? (h < 520 ? 0.64 : 0.74))).toFixed(1)}px`); // narrower in a small circle, clear of the ink
@@ -442,7 +462,7 @@
       if (!stroke.painter) {
         stroke.painter = painter(stroke, shot.seed + i * 101, colour, masked ? revealCtx : inkCtx);
         if (i === 0 && !masked) splatter(stroke.painter.first, 0, Math.PI * 2, 9, 0.12, stroke.painter.rand, colour); // the brush lands
-        if (shot.key === 'rsw' && i === 4) rswSound.cue('build'); // the brush reaches the W: the music rises
+        if (i === shot.def.build) rswSound.cue('build'); // the brush is nearly done: the music rises
       }
       const t = Math.min(1, (time - stroke.start) / stroke.ms);
       moved += stroke.painter.advance(ease(t, stroke.flick) * stroke.painter.length + 0.01);
@@ -459,6 +479,12 @@
       inkCtx.globalCompositeOperation = 'destination-in';
       inkCtx.drawImage(mask, 0, 0, layout.w, layout.h);
       inkCtx.globalCompositeOperation = 'source-over';
+    }
+    // The last pass flings a little ink off the end of the brush, outside the stencil
+    if (masked && shot.def.eye && !shot.flung && shot.strokes.every((stroke) => stroke.done)) {
+      shot.flung = true;
+      const { last, rand } = shot.strokes[shot.strokes.length - 1].painter;
+      splatter(last, Math.atan2(last.ty, last.tx), 0.8, 18, 0.3, rand, colour);
     }
     return moved;
   }
@@ -492,7 +518,7 @@
     glowLevel = 0;
     // A clean canvas comes back sharp at once, not fading in from the last shot's smoke
     view.style.transition = 'none';
-    root.classList.remove('is-written', 'is-leaving');
+    root.classList.remove('is-written', 'is-leaving', 'is-lit');
     root.classList.toggle('is-seal', Boolean(def.seal));
     void view.offsetWidth;
     view.style.transition = '';
@@ -506,6 +532,14 @@
     glow = makeGlow();
     root.classList.add('is-written');
     rswSound.cue('written', shot.key);
+  }
+
+  // The logo's eye opens: on the drop, or a moment after the paint when there's no sound
+  function light() {
+    if (!shot?.def.eye || shot.phase !== 'written' || shot.lit) return;
+    shot.lit = true;
+    root.classList.add('is-lit');
+    if (!still) burst(layout.x(shot.def.eye.cx), layout.y(shot.def.eye.cy));
   }
 
   // The visible shot: the ink, a wet sheen sliding across it once, and its glow behind
@@ -652,6 +686,18 @@
     }
   }
 
+  // The eye opening throws a burst of petals out of it, which slow and join the breeze
+  function burst(cx, cy) {
+    const scale = Math.max(0.55, Math.min(innerWidth, innerHeight) / 900);
+    for (let k = 0; k < 30; k++) {
+      const petal = newPetal(true);
+      const a = Math.random() * Math.PI * 2;
+      const speed = (240 + Math.random() * 560) * scale;
+      Object.assign(petal, { x: cx, y: cy, wx: Math.cos(a) * speed, wy: Math.sin(a) * speed - 100 * scale, spin: (Math.random() - 0.5) * 6, once: true });
+      petals.push(petal);
+    }
+  }
+
   // A gust as a shot lifts away
   function gust() {
     const scale = Math.max(0.55, Math.min(innerWidth, innerHeight) / 900);
@@ -705,7 +751,14 @@
         p.wy *= Math.exp(-dt * 1.5);
         p.x += (p.vx + p.wx) * dt + Math.cos(p.sway) * p.swayAmp * dt;
         p.y += (p.vy + p.wy) * dt;
-        if (p.x > w + p.size * 2 || p.y > h + p.size * 2 || p.x < -w * 0.5 || p.y < -h * 0.5) p = petals[i] = newPetal(false);
+        if (p.x > w + p.size * 2 || p.y > h + p.size * 2 || p.x < -w * 0.5 || p.y < -h * 0.5) {
+          // A burst petal leaves for good; the breeze's own petals come round again
+          if (p.once) {
+            petals.splice(i--, 1);
+            continue;
+          }
+          p = petals[i] = newPetal(false);
+        }
       }
       const [depth, alpha] = focus(p.z);
       const sprite = sprites[p.kind][depth];
@@ -760,7 +813,7 @@
   }
 
   function begin() {
-    root.classList.remove('is-open', 'is-painting', 'is-written', 'is-leaving');
+    root.classList.remove('is-open', 'is-painting', 'is-written', 'is-leaving', 'is-lit');
     push.style.animation = 'none';
     void push.offsetWidth; // restart the camera push
     push.style.animation = '';
@@ -775,6 +828,7 @@
       beginShot(nextKey(), 7);
       paintTo(Infinity);
       written();
+      light();
       glowLevel = GLOW;
       root.classList.add('is-painting', 'is-done');
       compose();
@@ -823,6 +877,7 @@
     // (it rises over a moment and fades slowly, never flashing) and the breeze surges on each kick;
     // the drop and the taiko hits surge harder
     for (const kind of rswSound.beats()) {
+      if (kind === 'drop') light(); // the drop: the logo's eye opens
       if (kind === 'clap') continue;
       beat = Math.max(beat, kind === 'kick' ? 1 : 1.3);
       surge(kind === 'kick' ? 1 : 2.5);
@@ -830,6 +885,9 @@
     beat *= Math.exp(-dt * 2.2);
     breath += (beat - breath) * (1 - Math.exp(-dt * 9));
     glowOnBeat.style.opacity = Math.min(0.5, breath * 0.4).toFixed(3);
+    eye?.style.setProperty('--b', Math.min(1.2, breath).toFixed(3)); // the eye burns brighter on the beat
+    // No drop heard (the sound is off, or it never came): the eye opens a moment after the paint anyway
+    if (shot?.phase === 'written' && !shot.lit && clock - shot.writtenAt > ($('.sound').getAttribute('aria-pressed') === 'true' ? 2600 : 450)) light();
 
     compose();
     drawPetals(dt);
@@ -845,7 +903,7 @@
       seedPetals();
       if (shot) {
         const { key, seed, phase } = shot;
-        const keep = { writtenAt: shot.writtenAt, leaveAt: shot.leaveAt, sheenAt: shot.sheenAt };
+        const keep = { writtenAt: shot.writtenAt, leaveAt: shot.leaveAt, sheenAt: shot.sheenAt, lit: shot.lit };
         const wasLeaving = phase === 'leaving';
         beginShot(key, seed, true);
         if (phase !== 'paint') {
@@ -854,6 +912,7 @@
           glow = makeGlow();
           glowLevel = GLOW;
           root.classList.add('is-written');
+          if (shot.lit) root.classList.add('is-lit');
           if (wasLeaving) root.classList.add('is-leaving');
         }
       }
