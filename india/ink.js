@@ -1,7 +1,7 @@
 // ---------- RSW coming soon, India: the movie teaser ----------
 // The same teaser as the main page, made Indian for a protein brand, in Hindi and English: a cold open,
-// then three brush-painted shots, round and round: the RSW logo (the Beast Mask) in red with a round
-// "बहुत जल्द" stamp, whose eye opens in saffron on the drop and throws out a burst of petals; Warli
+// then three brush-painted shots, round and round: the RSW logo (the Core Block Monogram) in red with a round
+// "बहुत जल्द" stamp, whose dot lights in saffron on the drop and throws out a burst of petals; Warli
 // figures training together (the community); and a saffron sun, Surya. Every painting gets a fresh
 // seed, so the brushwork never quite repeats. The logo and the Warli figures are drawn into a mask and
 // painted in by broad brush passes; the sun is brush strokes. Marigold and rose petals drift through it
@@ -36,22 +36,17 @@
   // Strokes are [x, y, pressure] in the shot's own units, ms is how long the brush takes, flick
   // throws ink off the end and load gives a long stroke more ink. size() is a unit in px, brush
   // the brush's width in units, gap the space above the words in brush widths.
-  // The RSW logo, the Beast Mask: its own vector shapes, from the <symbol> in index.html. One unit is
+  // The RSW logo, the Core Block Monogram: its own vector shapes, from the <symbol> in index.html. One unit is
   // the logo's height. It's drawn into the mask in solid white, then painted in by five broad passes
   // of the brush, top to bottom, turning back at each end.
-  const LOGO = { w: 531.92 / 380.71, paths: [...document.querySelectorAll('#rsw-logo path')].map((p) => new Path2D(p.getAttribute('d'))) };
+  const LOGO = { w: 480.43 / 629.73, paths: [...document.querySelectorAll('#rsw-logo path')].map((p) => new Path2D(p.getAttribute('d'))) };
   function drawLogo(g) {
-    const s = layout.H / 380.71; // the symbol's units to px
+    const s = layout.H / 629.73; // the symbol's units to px
     g.save();
     g.translate(layout.x(0), layout.y(0));
     g.scale(s, s);
-    g.fillStyle = g.strokeStyle = '#fff';
-    g.lineWidth = 1.2; // the shapes meet edge to edge: a thin stroke closes the hairline seams between them
-    g.lineJoin = 'round';
-    for (const path of LOGO.paths) {
-      g.fill(path);
-      g.stroke(path);
-    }
+    g.fillStyle = '#fff';
+    for (const path of LOGO.paths) g.fill(path);
     g.restore();
   }
   const LOGO_PASSES = [0.08, 0.29, 0.5, 0.71, 0.92].map((v, i) => {
@@ -155,12 +150,12 @@
       strokes: LOGO_PASSES,
       mask: drawLogo,
       box: { left: 0, right: LOGO.w, top: 0, bottom: 1 },
-      size: (w, h) => Math.min(h * 0.4, w * 0.5),
+      size: (w, h) => Math.min(h * 0.44, w * 0.66), // the monogram is tall: a little more height, and room for the stamp beside it
       middle: (w, h) => (w < h ? 0.4 : 0.42),
       brush: 0.32,
       gap: 1,
       build: 3, // the pass that starts the music's riser
-      eye: { cx: 0.7166, cy: 0.6087, w: 0.3402, h: 0.2473 }, // the mask's oval, in units
+      eye: { cx: 0.2821, cy: 0.4786, w: 0.1567, h: 0.1523 }, // the monogram's dot, in units
       ink: 'red',
       seal: true,
       hold: 6000,

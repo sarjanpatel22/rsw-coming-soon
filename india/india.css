@@ -45,17 +45,16 @@
   height: calc(var(--seal, 4rem) * 1.15);
 }
 
-/* ---------- The RSW logo, the Beast Mask ---------- */
-/* Its shapes meet edge to edge, which leaves hairline seams when drawn: a thin stroke in the same colour closes them */
+/* ---------- The RSW logo, the Core Block Monogram ---------- */
+/* Its shapes never touch, so no stroke: it draws exactly as designed */
 svg use {
-  stroke-width: 1.2px;
-  stroke-linejoin: round;
+  stroke-width: 0;
 }
 
 .gate-mark {
-  width: clamp(8rem, 24vw, 13rem);
-  height: auto;
-  aspect-ratio: 531.92 / 380.71;
+  height: clamp(10rem, 30vh, 16rem);
+  width: auto;
+  aspect-ratio: 480.43 / 629.73;
   margin-right: 0;
   fill: var(--red);
   stroke: var(--red);
@@ -68,9 +67,9 @@ svg use {
 }
 
 .bug {
-  height: 2.1em;
+  height: 2.5em;
   width: auto;
-  aspect-ratio: 531.92 / 380.71;
+  aspect-ratio: 480.43 / 629.73;
   fill: currentColor;
   stroke: currentColor;
 }
@@ -81,7 +80,7 @@ svg use {
   }
 }
 
-/* The eye: the mask's oval opens in saffron on the drop (ink.js adds is-lit), then burns brighter on every beat (--b) */
+/* The core: the dot at the monogram's heart lights in saffron on the drop (ink.js adds is-lit), then burns brighter on every beat (--b) */
 .eye {
   position: absolute;
   top: var(--eye-y, 50%);
