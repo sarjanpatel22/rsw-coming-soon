@@ -1,11 +1,12 @@
 // ---------- RSW coming soon, India: the movie teaser ----------
 // The same teaser as the main page, made Indian for a protein brand, in Hindi and English: a cold open,
-// then three brush-painted shots, round and round: the RSW logo (the Core Block Monogram), big, in red,
+// then three brush-painted shots and the end (the countdown and the waiting list, finale.js), which stays:
+// the RSW logo (the Core Block Monogram), big, in red,
 // whose dot lights in saffron on the drop and throws out a burst of petals; Warli
 // figures training together (the community); and a saffron sun, Surya. Every painting gets a fresh
 // seed, so the brushwork never quite repeats. The logo and the Warli figures are drawn into a mask and
 // painted in by broad brush passes; the sun is brush strokes. Marigold and rose petals drift through it
-// all; music.js scores it. With reduced motion the finished logo frame shows at once and stays.
+// all; music.js scores it. With reduced motion the end shows at once.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
@@ -14,6 +15,7 @@
   const view = $('.ink');
   const glowOnBeat = $('.beat');
   const eye = $('.eye');
+  const end = $('.finale');
   const backCanvas = $('.petals-back');
   const frontCanvas = $('.petals-front');
   const words = { label: $('.label'), line: $('.line'), small: $('.soon') };
@@ -524,6 +526,19 @@
     if (!still) burst(layout.x(shot.def.eye.cx), layout.y(shot.def.eye.cy));
   }
 
+  // The end: the countdown and the waiting list come up after the three shots, and stay (Replay plays it again)
+  function finale() {
+    shot = null;
+    inkCtx.clearRect(0, 0, layout.w, layout.h);
+    glow = null;
+    root.classList.remove('is-written', 'is-leaving', 'is-lit');
+    end.hidden = false;
+    void end.offsetWidth; // so its entrance plays
+    root.classList.add('is-finale');
+    rswSound.cue('paint', 'end'); // the music opens up again…
+    rswSound.cue('written', 'end'); // …with a taiko hit as it lands
+  }
+
   // The visible shot: the ink, a wet sheen sliding across it once, and its glow behind
   function compose() {
     const g = viewCtx;
@@ -796,7 +811,8 @@
   }
 
   function begin() {
-    root.classList.remove('is-open', 'is-painting', 'is-written', 'is-leaving', 'is-lit');
+    root.classList.remove('is-open', 'is-painting', 'is-written', 'is-leaving', 'is-lit', 'is-finale');
+    end.hidden = true;
     push.style.animation = 'none';
     void push.offsetWidth; // restart the camera push
     push.style.animation = '';
@@ -808,12 +824,8 @@
     inkCtx.clearRect(0, 0, layout.w, layout.h);
     glow = null;
     if (still) {
-      beginShot(nextKey(), 7);
-      paintTo(Infinity);
-      written();
-      light();
-      glowLevel = GLOW;
       root.classList.add('is-painting', 'is-done');
+      finale();
       compose();
       drawPetals(0);
     }
@@ -838,22 +850,23 @@
         opening = false;
         beginShot(nextKey());
       }
-    } else if (shot.phase === 'paint') {
+    } else if (shot?.phase === 'paint') {
       const moved = paintTo(clock - shot.startAt);
       rswSound.brush(moved / Math.max(dt, 0.008) / (layout.brush * 14));
       if (shot.strokes.every((stroke) => stroke.done)) {
         rswSound.brush(0);
         written();
       }
-    } else if (shot.phase === 'written' && clock - shot.writtenAt > shot.def.hold && (heard.includes('kick') || !sound || clock - shot.writtenAt > shot.def.hold + 800)) {
+    } else if (shot?.phase === 'written' && clock - shot.writtenAt > shot.def.hold && (heard.includes('kick') || !sound || clock - shot.writtenAt > shot.def.hold + 800)) {
       // with sound, a shot lifts away on the next kick (never more than 0.7 s off), so it moves with the beat
       shot.phase = 'leaving';
       shot.leaveAt = clock;
       root.classList.add('is-leaving');
       rswSound.cue('leave', shot.key);
       gust();
-    } else if (shot.phase === 'leaving' && clock - shot.leaveAt > LEAVE) {
-      beginShot(nextKey());
+    } else if (shot?.phase === 'leaving' && clock - shot.leaveAt > LEAVE) {
+      if (queue.length) beginShot(nextKey());
+      else finale(); // the sun was the last shot
     }
     // The small print arrives with the first shot's words and stays
     if (shot?.phase === 'written' && clock - shot.writtenAt > 1600) root.classList.add('is-done');

@@ -22,10 +22,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@500;700&display=swap">
   <!-- ?v= makes a phone fetch the new file after an update instead of a cached one: change it whenever these files change -->
   <link rel="stylesheet" href="../styles.css?v=12">
-  <link rel="stylesheet" href="india.css?v=9">
+  <link rel="stylesheet" href="india.css?v=10">
   <!-- The soundtrack first, the main page's koto beat: ink.js cues it -->
   <script src="../music.js?v=10" defer></script>
-  <script src="ink.js?v=15" defer></script>
+  <script src="ink.js?v=16" defer></script>
+  <script src="finale.js?v=2" defer></script>
 </head>
 <body>
   <h1 class="sr-only">RSW, Real Saiyen Wellness: the awakening begins soon. Coming soon.</h1>
@@ -60,6 +61,37 @@
     <p class="place">Ahmedabad · <span lang="hi">अहमदाबाद</span></p>
     <button class="replay" type="button"><span aria-hidden="true">↻</span> Replay</button>
   </footer>
+
+  <!-- The end: after the three shots, the countdown to the launch and the waiting list. ink.js brings it up and it
+       stays; finale.js keeps the clock ticking and sends the form -->
+  <section class="finale" aria-labelledby="finale-title" hidden>
+    <div class="finale-in">
+      <svg class="finale-mark" viewBox="0 0 480.43 629.73" aria-hidden="true"><use href="#rsw-logo"/></svg>
+      <h2 class="finale-title" id="finale-title">The awakening begins in</h2>
+      <p class="count" role="timer" aria-label="Launching 1 February 2027">
+        <span><b data-u="d">--</b><small>Days <span lang="hi">दिन</span></small></span>
+        <span><b data-u="h">--</b><small>Hours <span lang="hi">घंटे</span></small></span>
+        <span><b data-u="m">--</b><small>Min <span lang="hi">मिनट</span></small></span>
+        <span><b data-u="s">--</b><small>Sec <span lang="hi">सेकंड</span></small></span>
+      </p>
+      <p class="finale-date">Launch day · 1 February 2027</p>
+      <form class="waitlist" novalidate>
+        <p class="waitlist-head">Be the first to know · <span lang="hi">सबसे पहले जानें</span></p>
+        <label class="field"><span>Name</span><input name="name" autocomplete="name" maxlength="80" required></label>
+        <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required></label>
+        <!-- Never seen by people: only a bot fills it in -->
+        <label class="trap" aria-hidden="true">Company <input name="company" tabindex="-1" autocomplete="off"></label>
+        <button type="submit">Join the waiting list</button>
+        <p class="waitlist-msg" role="status"></p>
+        <p class="waitlist-note">We'll only email you about the RSW launch. Unsubscribe anytime.</p>
+      </form>
+      <div class="waitlist-done" tabindex="-1" hidden>
+        <p class="waitlist-yes">You're on the list<span class="who"></span>.</p>
+        <p lang="hi">आप लिस्ट में हैं।</p>
+        <p class="waitlist-note">We'll email you on launch day.</p>
+      </div>
+    </div>
+  </section>
 
   <!-- Shown when the browser won't play sound before a tap: the tap starts the teaser and its music together -->
   <button class="gate" type="button" hidden>
