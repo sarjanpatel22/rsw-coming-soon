@@ -24,27 +24,6 @@
   letter-spacing: 0.04em;
 }
 
-/* The stamp: round, "बहुत जल्द" (very soon) in Hindi, two lines. A plain bold serif: thinner display
-   letters smudge under the stamp's rough edges on a phone */
-.seal {
-  flex-direction: column;
-  align-items: center;
-  gap: 0.05em;
-  padding: 0;
-  border-radius: 50%;
-  font: 700 calc(var(--seal, 4rem) * 0.25) / 1.05 "Noto Serif Devanagari", serif;
-}
-
-.seal span {
-  writing-mode: horizontal-tb;
-}
-
-/* Round, the stamp needs a little more room than the square seal for its two words */
-.seal {
-  width: calc(var(--seal, 4rem) * 1.15);
-  height: calc(var(--seal, 4rem) * 1.15);
-}
-
 /* ---------- The RSW logo, the Core Block Monogram ---------- */
 /* Its shapes never touch, so no stroke: it draws exactly as designed */
 svg use {
@@ -52,7 +31,7 @@ svg use {
 }
 
 .gate-mark {
-  height: clamp(10rem, 30vh, 16rem);
+  height: clamp(10rem, 30vh, 28rem); /* the first thing anyone sees: big on a big screen too */
   width: auto;
   aspect-ratio: 480.43 / 629.73;
   margin-right: 0;
@@ -64,14 +43,24 @@ svg use {
   display: inline-flex;
   align-items: center;
   gap: 0.9em;
+  font-size: 1.3em; /* the name: bigger and brighter than the rest of the small print */
+  color: var(--cream);
 }
 
 .bug {
-  height: 2.5em;
+  height: 3.2em;
   width: auto;
   aspect-ratio: 480.43 / 629.73;
   fill: currentColor;
   stroke: currentColor;
+}
+
+/* A phone: the name a little smaller and tighter, so it and the sound button share the row */
+@media (max-width: 30rem) {
+  .brand {
+    font-size: 1.1em;
+    letter-spacing: 0.1em;
+  }
 }
 
 @media (max-width: 22.5rem) {
@@ -139,4 +128,84 @@ svg use {
     opacity: 0;
     scale: 3;
   }
+}
+
+/* ---------- Readable on every screen ---------- */
+/* The words grow with the screen (a 2560px laptop got 10px small print) and the small print is brighter */
+.line {
+  font-size: clamp(1rem, 0.4rem + 2.4vmin, 2.75rem);
+  font-weight: 600; /* Cormorant's 500 is hairline-thin at phone sizes */
+}
+
+.label {
+  font-size: clamp(0.78rem, 0.4rem + 0.8vmin, 1.15rem);
+  letter-spacing: 0.35em;
+  color: rgb(246 236 220 / 0.82);
+}
+
+.soon {
+  font-size: clamp(0.8rem, 0.45rem + 0.9vmin, 1.2rem);
+  letter-spacing: 0.42em;
+  color: #ff5a6a; /* the brand red, lighter: the dark red sank into the black at this size */
+}
+
+.ui {
+  font-size: clamp(0.72rem, 0.45rem + 0.55vmin, 0.95rem);
+  color: rgb(246 236 220 / 0.78);
+}
+
+.presents {
+  font-size: clamp(0.95rem, 0.5rem + 1.3vmin, 1.6rem);
+  letter-spacing: 0.42em;
+  color: rgb(246 236 220 / 0.8);
+}
+
+.gate-cta {
+  font-size: clamp(0.85rem, 0.5rem + 0.9vmin, 1.2rem);
+  letter-spacing: 0.4em;
+}
+
+.gate-note {
+  font-size: clamp(1rem, 0.7rem + 0.8vmin, 1.4rem);
+  color: rgb(246 236 220 / 0.8);
+}
+
+/* styles.css tightens these on phones; the rules above come later, so say it again */
+@media (max-width: 30rem) {
+  .soon,
+  .presents {
+    letter-spacing: 0.3em;
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .soon {
+    letter-spacing: 0.2em;
+  }
+}
+
+@media (max-height: 32.5rem) and (min-aspect-ratio: 1/1) {
+  .line {
+    font-size: 0.95rem;
+  }
+}
+
+/* ---------- Quick: the card, then each shot's words, readable within a second ---------- */
+.is-open .presents {
+  animation-duration: 1.2s;
+}
+
+.is-written .label {
+  animation-duration: 1s;
+  animation-delay: 0.1s;
+}
+
+.is-written .line {
+  animation-duration: 1.5s;
+  animation-delay: 0.2s;
+}
+
+.is-written .soon {
+  animation-duration: 1s;
+  animation-delay: 0.7s;
 }

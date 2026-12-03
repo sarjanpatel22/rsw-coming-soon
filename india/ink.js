@@ -1,7 +1,7 @@
 // ---------- RSW coming soon, India: the movie teaser ----------
 // The same teaser as the main page, made Indian for a protein brand, in Hindi and English: a cold open,
-// then three brush-painted shots, round and round: the RSW logo (the Core Block Monogram) in red with a round
-// "बहुत जल्द" stamp, whose dot lights in saffron on the drop and throws out a burst of petals; Warli
+// then three brush-painted shots, round and round: the RSW logo (the Core Block Monogram), big, in red,
+// whose dot lights in saffron on the drop and throws out a burst of petals; Warli
 // figures training together (the community); and a saffron sun, Surya. Every painting gets a fresh
 // seed, so the brushwork never quite repeats. The logo and the Warli figures are drawn into a mask and
 // painted in by broad brush passes; the sun is brush strokes. Marigold and rose petals drift through it
@@ -51,7 +51,7 @@
   }
   const LOGO_PASSES = [0.08, 0.29, 0.5, 0.71, 0.92].map((v, i) => {
     const [a, b] = i % 2 ? [LOGO.w + 0.14, -0.14] : [-0.14, LOGO.w + 0.14];
-    return { ms: 400, gap: 50, pts: [[a, v - 0.02, 0.8], [lerp(a, b, 0.5), v + (i % 2 ? -0.025 : 0.025), 1], [b, v + 0.01, 0.85]] };
+    return { ms: 270, gap: 25, pts: [[a, v - 0.02, 0.8], [lerp(a, b, 0.5), v + (i % 2 ? -0.025 : 0.025), 1], [b, v + 0.01, 0.85]] };
   });
 
   // The sun: a circle swept once round, then its twelve rays flicked out one by one
@@ -59,7 +59,8 @@
     const ring = [100, 70, 40, 10, -20, -50, -80, -110, -140, -170, -200, -230, -262];
     const strokes = [
       {
-        ms: 1200,
+        ms: 900,
+        gap: 80,
         load: 1.4,
         pts: ring.map((a, i) => {
           const t = (a * Math.PI) / 180;
@@ -71,7 +72,7 @@
     for (let k = 0; k < 12; k++) {
       const t = ((90 - k * 30) * Math.PI) / 180;
       const ray = (r, p) => [0.5 + r * Math.cos(t), 0.5 - r * Math.sin(t), p];
-      strokes.push({ ms: 120, gap: 40, flick: k % 3 === 0, pts: [ray(0.37, 0.7), ray(0.42, 0.9), ray(0.47, 0.5), ray(0.5, 0.08)] });
+      strokes.push({ ms: 95, gap: 30, flick: k % 3 === 0, pts: [ray(0.37, 0.7), ray(0.42, 0.9), ray(0.47, 0.5), ray(0.5, 0.08)] });
     }
     return strokes;
   })();
@@ -143,36 +144,35 @@
     }
   }
   // Two broad passes down each figure, its left half then its right
-  const WARLI_PASSES = WARLI.flatMap(({ x }) => [-0.21, 0.21].map((dx) => ({ ms: 360, gap: 60, pts: [[x + dx, -0.26, 0.7], [x + dx * 1.04, 0.4, 1], [x + dx, 1.08, 0.8]] })));
+  const WARLI_PASSES = WARLI.flatMap(({ x }) => [-0.21, 0.21].map((dx) => ({ ms: 280, gap: 40, pts: [[x + dx, -0.26, 0.7], [x + dx * 1.04, 0.4, 1], [x + dx, 1.08, 0.8]] })));
 
   const SHOTS = {
     rsw: {
       strokes: LOGO_PASSES,
       mask: drawLogo,
       box: { left: 0, right: LOGO.w, top: 0, bottom: 1 },
-      size: (w, h) => Math.min(h * 0.44, w * 0.66), // the monogram is tall: a little more height, and room for the stamp beside it
+      size: (w, h) => Math.min(h * 0.52, w * 0.84), // big: the monogram is tall, and nothing sits beside it
       middle: (w, h) => (w < h ? 0.4 : 0.42),
       brush: 0.32,
       gap: 1,
-      build: 3, // the pass that starts the music's riser
+      build: 0, // the riser starts with the brush and peaks on the drop
       eye: { cx: 0.2821, cy: 0.4786, w: 0.1567, h: 0.1523 }, // the monogram's dot, in units
       ink: 'red',
-      seal: true,
-      hold: 6000,
+      hold: 4500,
       label: '',
       line: 'The awakening begins soon.',
-      small: 'Protein · Coming soon',
+      small: 'Coming soon',
     },
     warli: {
       strokes: WARLI_PASSES,
       mask: drawWarli,
       box: { left: -1.5, right: 1.5, top: -0.22, bottom: 1.02 },
-      size: (w, h) => Math.min(h * 0.4, w * 0.3),
+      size: (w, h) => Math.min(h * 0.4, w * 0.28), // a margin either side on a phone
       middle: () => 0.42,
       brush: 0.48,
       gap: 0.3,
       ink: 'rice',
-      hold: 4800,
+      hold: 3800,
       label: '<span class="k" lang="hi">वारली</span>Warli',
       line: 'Find your tribe.',
       small: 'Warriors · Community',
@@ -180,7 +180,7 @@
     surya: {
       strokes: SUN,
       box: { left: 0, right: 1, top: 0, bottom: 1 },
-      size: (w, h) => Math.min(h * 0.7, w * 0.86),
+      size: (w, h) => Math.min(h * 0.7, w * 0.78), // the rays and their spray stay on a phone's screen
       middle: () => 0.47,
       brush: 0.075,
       center: true, // the words sit inside the sun…
@@ -190,7 +190,7 @@
       spray: 0.14, // how far past their tips the rays fling ink, for when the words sit under the sun
       gap: 0.7,
       ink: 'saffron',
-      hold: 4800,
+      hold: 3800,
       label: '<span class="k" lang="hi">सूर्य</span>Surya',
       line: 'Rise before the sun.',
       small: 'Discipline · <span lang="hi">अनुशासन</span>',
@@ -214,8 +214,9 @@
     saffron: (shade) => `rgb(${Math.round(lerp(214, 255, shade))} ${Math.round(lerp(78, 136, shade))} ${Math.round(lerp(10, 36, shade))})`,
   };
 
-  const OPEN = 200; // ms until "presents" fades in
-  const PAINT = 2300; // ms until the brush first touches down
+  // Fast: people decide in about 3 s whether to keep watching, so the logo lands and the beat drops by then
+  const OPEN = 100; // ms until "presents" fades in
+  const PAINT = 1150; // ms until the brush first touches down: the logo's done in time for the beat at 2.8 s
   const LEAVE = 1300; // ms a shot takes to lift away
 
   // ---------- Layout ----------
@@ -242,7 +243,8 @@
     const w = innerWidth;
     const h = innerHeight;
     const { box } = shot;
-    const words = center ? 0 : h < 520 ? 64 : 96; // the words' height under the art
+    if (!center) root.style.removeProperty('--copy-w'); // measured at full width
+    const words = center ? 0 : $('.copy').offsetHeight + 12; // the words' height under the art: it grows with the screen
     const spray = center ? 0 : shot.spray ?? 0; // ink flung past the art, kept off the words and the small print
     const tall = (unit) => (box.bottom - box.top + (shot.mask ? 0 : shot.brush) + 2 * spray) * unit; // the art's height, brush included (a mask cuts it)
     const below = (unit) => shot.brush * unit * (shot.gap ?? 1) + words;
@@ -256,21 +258,7 @@
 
     set('--cy', `${cy}px`);
     set('--spot-y', `${((cy / h) * 100).toFixed(1)}%`);
-    let copyY = y(box.bottom) + brush * (shot.gap ?? 1) + spray * H;
-    if (shot.seal) {
-      // The seal sits by the W's foot, or tucks under it where the screen is too narrow
-      const seal = Math.max(40, H * 0.2);
-      let sealX = x(box.right) + H * 0.04;
-      let sealY = y(0.62);
-      if (sealX + seal > w - 12) {
-        sealX = x(box.right) - seal;
-        sealY = y(box.bottom) + H * 0.08;
-      }
-      copyY = Math.max(copyY, sealY + seal + 16);
-      set('--seal', `${seal.toFixed(1)}px`);
-      set('--seal-x', `${sealX.toFixed(1)}px`);
-      set('--seal-y', `${sealY.toFixed(1)}px`);
-    }
+    const copyY = y(box.bottom) + brush * (shot.gap ?? 1) + spray * H;
     if (shot.eye) {
       set('--eye-x', `${x(shot.eye.cx).toFixed(1)}px`);
       set('--eye-y', `${y(shot.eye.cy).toFixed(1)}px`);
@@ -457,7 +445,7 @@
       if (!stroke.painter) {
         stroke.painter = painter(stroke, shot.seed + i * 101, colour, masked ? revealCtx : inkCtx);
         if (i === 0 && !masked) splatter(stroke.painter.first, 0, Math.PI * 2, 9, 0.12, stroke.painter.rand, colour); // the brush lands
-        if (i === shot.def.build) rswSound.cue('build'); // the brush is nearly done: the music rises
+        if (i === shot.def.build) rswSound.cue('build'); // the music rises from here to the drop
       }
       const t = Math.min(1, (time - stroke.start) / stroke.ms);
       moved += stroke.painter.advance(ease(t, stroke.flick) * stroke.painter.length + 0.01);
@@ -514,7 +502,6 @@
     // A clean canvas comes back sharp at once, not fading in from the last shot's smoke
     view.style.transition = 'none';
     root.classList.remove('is-written', 'is-leaving', 'is-lit');
-    root.classList.toggle('is-seal', Boolean(def.seal));
     void view.offsetWidth;
     view.style.transition = '';
     if (!repaint) rswSound.cue('paint', key);
@@ -548,7 +535,8 @@
       const { box } = shot.def;
       const x = lerp(layout.x(box.left) - H * 0.4, layout.x(box.right) + H * 0.4, sheen);
       const y = layout.y((box.top + box.bottom) / 2);
-      const band = Math.max(layout.brush * 3.5, 80);
+      // a glint a third of the logo wide: sized by the broad mask brushes, it washed the whole logo pale
+      const band = Math.max(Math.min(layout.brush * 3.5, H * 0.14), 36);
       const light = g.createLinearGradient(x - band * 0.94, y - band * 0.34, x + band * 0.94, y + band * 0.34);
       light.addColorStop(0, 'rgb(255 214 196 / 0)');
       light.addColorStop(0.5, 'rgb(255 214 196 / 0.42)');
@@ -840,6 +828,8 @@
       return;
     }
     clock += dt * 1000;
+    const heard = rswSound.beats(); // the beats just heard, read once a frame
+    const sound = $('.sound').getAttribute('aria-pressed') === 'true';
 
     if (opening) {
       if (clock >= OPEN) root.classList.add('is-open');
@@ -855,7 +845,8 @@
         rswSound.brush(0);
         written();
       }
-    } else if (shot.phase === 'written' && clock - shot.writtenAt > shot.def.hold) {
+    } else if (shot.phase === 'written' && clock - shot.writtenAt > shot.def.hold && (heard.includes('kick') || !sound || clock - shot.writtenAt > shot.def.hold + 800)) {
+      // with sound, a shot lifts away on the next kick (never more than 0.7 s off), so it moves with the beat
       shot.phase = 'leaving';
       shot.leaveAt = clock;
       root.classList.add('is-leaving');
@@ -865,13 +856,13 @@
       beginShot(nextKey());
     }
     // The small print arrives with the first shot's words and stays
-    if (shot?.phase === 'written' && clock - shot.writtenAt > 2600) root.classList.add('is-done');
+    if (shot?.phase === 'written' && clock - shot.writtenAt > 1600) root.classList.add('is-done');
     if (glow) glowLevel = Math.min(GLOW, glowLevel + dt * 0.4);
 
     // The picture moves with the music, gently: the red light behind the ink breathes with the beat
     // (it rises over a moment and fades slowly, never flashing) and the breeze surges on each kick;
     // the drop and the taiko hits surge harder
-    for (const kind of rswSound.beats()) {
+    for (const kind of heard) {
       if (kind === 'drop') light(); // the drop: the logo's eye opens
       if (kind === 'clap') continue;
       beat = Math.max(beat, kind === 'kick' ? 1 : 1.3);
@@ -882,7 +873,7 @@
     glowOnBeat.style.opacity = Math.min(0.5, breath * 0.4).toFixed(3);
     eye?.style.setProperty('--b', Math.min(1.2, breath).toFixed(3)); // the eye burns brighter on the beat
     // No drop heard (the sound is off, or it never came): the eye opens a moment after the paint anyway
-    if (shot?.phase === 'written' && !shot.lit && clock - shot.writtenAt > ($('.sound').getAttribute('aria-pressed') === 'true' ? 2600 : 450)) light();
+    if (shot?.phase === 'written' && !shot.lit && clock - shot.writtenAt > (sound ? 2600 : 450)) light();
 
     compose();
     drawPetals(dt);
