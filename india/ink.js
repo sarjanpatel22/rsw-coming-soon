@@ -223,6 +223,29 @@
 
   // ---------- Layout ----------
   let layout, viewCtx, inkCtx, backCtx, frontCtx, maskCtx, revealCtx;
+  let fittedDpr = 0; // the canvases' pixel density when last made (setup)
+
+  // ---------- Smooth on a weak phone ----------
+  // How strong a phone's graphics chip is can't be read ahead of time, so the page watches its own frames: when the
+  // middle one of the last 120 takes longer than 22 ms (under ~45 a second), the next shot is painted with fewer
+  // pixels, up to twice.
+  // A phone that reports 2 GB of memory or less (Chrome tells) starts a step down.
+  let density = (navigator.deviceMemory || 4) <= 2 ? 0.7 : 1;
+  const frameGaps = [];
+  let lastFrame = 0;
+  root.dataset.density = density.toFixed(2);
+  function watch(now) {
+    const gap = now - lastFrame;
+    lastFrame = now;
+    if (gap > 0 && gap < 250) frameGaps.push(gap); // a pause (a hidden tab) isn't a slow frame
+    if (frameGaps.length < 120) return;
+    const middle = frameGaps.sort((a, b) => a - b)[60];
+    frameGaps.length = 0;
+    if (middle > 22 && density > 0.5) {
+      density *= 0.7;
+      root.dataset.density = density.toFixed(2); // beginShot() remakes the canvases
+    }
+  }
   const set = (name, value) => root.style.setProperty(name, value);
 
   // Lays a shot out on this screen. On a short screen (a phone on its side) the art shrinks and
@@ -273,7 +296,7 @@
     root.classList.toggle('copy-center', center);
     // Words inside the art only where they fit there: on a phone or a short laptop the sun's ring is too small
     if (center && !inRing(shot.inner * H)) return measure(shot, false);
-    return { w, h, H, x, y, brush, center, dpr: Math.min(devicePixelRatio || 1, 2) };
+    return { w, h, H, x, y, brush, center, dpr: Math.max(1, Math.min(devicePixelRatio || 1, 2) * density) };
   }
 
   function fit(canvas) {
@@ -493,6 +516,7 @@
     words.line.textContent = def.line;
     words.small.innerHTML = def.small;
     layout = measure(def);
+    if (layout.dpr !== fittedDpr) setup(); // a weak phone's step down (watch) lands on a fresh canvas
     inkCtx.clearRect(0, 0, layout.w, layout.h);
     if (def.mask) {
       revealCtx.clearRect(0, 0, layout.w, layout.h);
@@ -808,6 +832,7 @@
     revealCtx = fit(reveal);
     backCtx = fit(backCanvas);
     frontCtx = fit(frontCanvas);
+    fittedDpr = layout.dpr;
   }
 
   function begin() {
@@ -839,6 +864,7 @@
       requestAnimationFrame(frame);
       return;
     }
+    watch(now);
     clock += dt * 1000;
     const heard = rswSound.beats(); // the beats just heard, read once a frame
     const sound = $('.sound').getAttribute('aria-pressed') === 'true';
