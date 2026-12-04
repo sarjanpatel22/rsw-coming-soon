@@ -22,11 +22,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@500;700&display=swap">
   <!-- ?v= makes a phone fetch the new file after an update instead of a cached one: change it whenever these files change -->
   <link rel="stylesheet" href="../styles.css?v=12">
-  <link rel="stylesheet" href="india.css?v=10">
+  <link rel="stylesheet" href="india.css?v=11">
   <!-- The soundtrack first, the main page's koto beat: ink.js cues it -->
-  <script src="../music.js?v=10" defer></script>
-  <script src="ink.js?v=17" defer></script>
-  <script src="finale.js?v=3" defer></script>
+  <script src="../music.js?v=11" defer></script>
+  <script src="ink.js?v=18" defer></script>
+  <script src="finale.js?v=4" defer></script>
 </head>
 <body>
   <h1 class="sr-only">RSW, Real Saiyen Wellness: the awakening begins soon. Coming soon.</h1>
@@ -62,19 +62,13 @@
     <button class="replay" type="button"><span aria-hidden="true">↻</span> Replay</button>
   </footer>
 
-  <!-- The end: after the three shots, the countdown to the launch and the waiting list. ink.js brings it up and it
-       stays; finale.js keeps the clock ticking and sends the form -->
+  <!-- The end: after the three shots, "soon" and the waiting list. ink.js brings it up, and plays the
+       teaser again after it; finale.js sends the form -->
   <section class="finale" aria-labelledby="finale-title" hidden>
     <div class="finale-in">
       <svg class="finale-mark" viewBox="0 0 480.43 629.73" aria-hidden="true"><use href="#rsw-logo"/></svg>
-      <h2 class="finale-title" id="finale-title">The awakening begins in</h2>
-      <p class="count" role="timer" aria-label="Launching 1 February 2027">
-        <span><b data-u="d">--</b><small>Days <span lang="hi">दिन</span></small></span>
-        <span><b data-u="h">--</b><small>Hours <span lang="hi">घंटे</span></small></span>
-        <span><b data-u="m">--</b><small>Min <span lang="hi">मिनट</span></small></span>
-        <span><b data-u="s">--</b><small>Sec <span lang="hi">सेकंड</span></small></span>
-      </p>
-      <p class="finale-date">Launch day · 1 February 2027</p>
+      <h2 class="finale-title" id="finale-title">The awakening begins <b>soon</b></h2>
+      <p class="finale-hindi" lang="hi">जल्द आ रहा है</p>
       <form class="waitlist" novalidate>
         <p class="waitlist-head">Be the first to know · <span lang="hi">सबसे पहले जानें</span></p>
         <label class="field"><span>Name</span><input name="name" autocomplete="name" maxlength="80" required></label>

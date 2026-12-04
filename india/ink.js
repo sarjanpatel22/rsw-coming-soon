@@ -1,12 +1,13 @@
 // ---------- RSW coming soon, India: the movie teaser ----------
 // The same teaser as the main page, made Indian for a protein brand, in Hindi and English: a cold open,
-// then three brush-painted shots and the end (the countdown and the waiting list, finale.js), which stays:
+// then three brush-painted shots and the end ("soon" and the waiting list, finale.js), round and round:
 // the RSW logo (the Core Block Monogram), big, in red,
 // whose dot lights in saffron on the drop and throws out a burst of petals; Warli
 // figures training together (the community); and a saffron sun, Surya. Every painting gets a fresh
 // seed, so the brushwork never quite repeats. The logo and the Warli figures are drawn into a mask and
 // painted in by broad brush passes; the sun is brush strokes. Marigold and rose petals drift through it
-// all; music.js scores it. With reduced motion the end shows at once.
+// all; music.js scores it: each picture changes on a bar line, and a whole round is 16 bars.
+// With reduced motion the end shows at once, and stays.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
@@ -37,7 +38,8 @@
   // ---------- The shots ----------
   // Strokes are [x, y, pressure] in the shot's own units, ms is how long the brush takes, flick
   // throws ink off the end and load gives a long stroke more ink. size() is a unit in px, brush
-  // the brush's width in units, gap the space above the words in brush widths.
+  // the brush's width in units, gap the space above the words in brush widths. hold is the least a shot
+  // stays once it's painted, ms: it ends mid-bar, and the shot leaves on the next bar line.
   // The RSW logo, the Core Block Monogram: its own vector shapes, from the <symbol> in index.html. One unit is
   // the logo's height. It's drawn into the mask in solid white, then painted in by five broad passes
   // of the brush, top to bottom, turning back at each end.
@@ -160,7 +162,7 @@
       build: 0, // the riser starts with the brush and peaks on the drop
       eye: { cx: 0.2821, cy: 0.4786, w: 0.1567, h: 0.1523 }, // the monogram's dot, in units
       ink: 'red',
-      hold: 4500,
+      hold: 5100,
       label: '',
       line: 'The awakening begins soon.',
       small: 'Coming soon',
@@ -174,7 +176,7 @@
       brush: 0.48,
       gap: 0.3,
       ink: 'rice',
-      hold: 3800,
+      hold: 3200,
       label: '<span class="k" lang="hi">वारली</span>Warli',
       line: 'Find your tribe.',
       small: 'Warriors · Community',
@@ -192,10 +194,10 @@
       spray: 0.14, // how far past their tips the rays fling ink, for when the words sit under the sun
       gap: 0.7,
       ink: 'saffron',
-      hold: 3800,
+      hold: 2600,
       label: '<span class="k" lang="hi">सूर्य</span>Surya',
       line: 'Rise before the sun.',
-      small: 'Discipline · <span lang="hi">अनुशासन</span>',
+      small: '<span>Discipline · <span lang="hi">अनुशासन</span></span>', // one piece, so both words share a baseline
     },
   };
   // When each stroke starts: the brush lifts for a moment between strokes
@@ -220,6 +222,7 @@
   const OPEN = 100; // ms until "presents" fades in
   const PAINT = 1150; // ms until the brush first touches down: the logo's done in time for the beat at 2.8 s
   const LEAVE = 1300; // ms a shot takes to lift away
+  const END = 3200; // the end's hold
 
   // ---------- Layout ----------
   let layout, viewCtx, inkCtx, backCtx, frontCtx, maskCtx, revealCtx;
@@ -550,9 +553,13 @@
     if (!still) burst(layout.x(shot.def.eye.cx), layout.y(shot.def.eye.cy));
   }
 
-  // The end: the countdown and the waiting list come up after the three shots, and stay (Replay plays it again)
+  // The end: "soon" and the waiting list come up after the three shots
+  let endAt = 0; // when it came up
+  let turnAt = 0; // when it leaves
   function finale() {
     shot = null;
+    endAt = clock;
+    turnAt = 0;
     inkCtx.clearRect(0, 0, layout.w, layout.h);
     glow = null;
     root.classList.remove('is-written', 'is-leaving', 'is-lit');
@@ -883,16 +890,32 @@
         rswSound.brush(0);
         written();
       }
-    } else if (shot?.phase === 'written' && clock - shot.writtenAt > shot.def.hold && (heard.includes('kick') || !sound || clock - shot.writtenAt > shot.def.hold + 800)) {
-      // with sound, a shot lifts away on the next kick (never more than 0.7 s off), so it moves with the beat
-      shot.phase = 'leaving';
-      shot.leaveAt = clock;
-      root.classList.add('is-leaving');
-      rswSound.cue('leave', shot.key);
-      gust();
+    } else if (shot?.phase === 'written' && clock - shot.writtenAt > shot.def.hold) {
+      shot.leaveAt ||= clock + rswSound.untilBar();
+      if (clock >= shot.leaveAt) {
+        shot.phase = 'leaving';
+        root.classList.add('is-leaving');
+        rswSound.cue('leave', shot.key);
+        gust();
+      }
     } else if (shot?.phase === 'leaving' && clock - shot.leaveAt > LEAVE) {
       if (queue.length) beginShot(nextKey());
       else finale(); // the sun was the last shot
+    } else if (!shot && clock - endAt > END && !end.querySelector('.waitlist:not([hidden]), .waitlist-done:not([hidden])')) {
+      // Round again: on the next bar line the song drops to the koto and the end lifts away, then RSW is painted into
+      // the next drop. Never while there's a form to fill in: then the end stays.
+      if (!turnAt) {
+        turnAt = clock + rswSound.untilBar();
+        rswSound.cue('turn');
+      }
+      if (clock >= turnAt && !root.classList.contains('is-leaving')) {
+        root.classList.add('is-leaving');
+        gust();
+      }
+      if (clock >= turnAt + LEAVE) {
+        end.hidden = true;
+        beginShot(nextKey());
+      }
     }
     // The small print arrives with the first shot's words and stays
     if (shot?.phase === 'written' && clock - shot.writtenAt > 1600) root.classList.add('is-done');

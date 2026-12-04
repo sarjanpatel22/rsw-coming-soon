@@ -10,6 +10,7 @@
 
 .soon [lang="hi"] {
   font-size: 1.25em;
+  line-height: 0; /* its taller letters don't push the line down */
   letter-spacing: 0.08em;
   text-transform: none;
 }
@@ -210,7 +211,7 @@ svg use {
   animation-delay: 0.7s;
 }
 
-/* ---------- The end: the countdown to the launch and the waiting list ---------- */
+/* ---------- The end: "soon" and the waiting list ---------- */
 /* Over the scene (the petals and the red light go on behind it), under the small print; it scrolls if the screen is short */
 .finale {
   position: fixed;
@@ -255,41 +256,20 @@ svg use {
   color: var(--cream);
 }
 
-/* The clock: big lining figures that don't jiggle as they turn over */
-.count {
-  display: flex;
-  justify-content: center;
-  gap: clamp(1.1rem, 4vmin, 2.75rem);
-}
-
-.count > span {
-  display: grid;
-  justify-items: center;
-  gap: 0.55rem;
-}
-
-.count b {
-  font: 600 clamp(2.6rem, 0.9rem + 7.5vmin, 6.25rem) / 0.9 var(--serif);
-  font-variant-numeric: lining-nums tabular-nums;
-  color: var(--cream);
+.finale-title b {
+  display: block;
+  margin: 0.12em -0.14em 0 0; /* the last letter's spacing, so the word sits in the middle */
+  font-size: clamp(4.25rem, 1rem + 15vmin, 11rem);
+  line-height: 1;
+  letter-spacing: 0.14em;
   text-shadow: 0 0 1.5rem rgb(255 90 106 / 0.25);
 }
 
-.count small {
-  font: 600 clamp(0.66rem, 0.4rem + 0.6vmin, 0.85rem) / 1 var(--sans);
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: rgb(246 236 220 / 0.72);
+.finale-hindi {
+  font-size: clamp(1.2rem, 0.7rem + 1.8vmin, 2rem);
+  color: #ff5a6a;
 }
 
-.count small [lang="hi"] {
-  display: block;
-  margin-top: 0.45em;
-  font-size: 1.15em;
-  letter-spacing: 0.04em;
-}
-
-.finale-date,
 .waitlist-head {
   font: 600 clamp(0.75rem, 0.45rem + 0.8vmin, 1.1rem) / 1.4 var(--sans);
   letter-spacing: 0.36em;
@@ -438,31 +418,29 @@ svg use {
   }
 }
 
-/* A phone on its side: the clock on the left, the form on the right */
+/* A phone on its side: the words on the left, the form on the right */
 @media (max-height: 32.5rem) and (min-aspect-ratio: 1/1) {
   .finale {
     padding-top: max(3.6rem, calc(env(safe-area-inset-top) + 2.8rem));
     padding-bottom: max(3.4rem, calc(env(safe-area-inset-bottom) + 2.6rem));
   }
 
-  .finale-in {
+  .finale-in:has(.waitlist:not([hidden])) {
     grid-template-columns: 1fr 1fr;
     column-gap: 2.5rem;
     width: min(100%, 54rem);
   }
 
-  .finale-mark {
+  .finale-in:has(.waitlist:not([hidden])) .finale-mark {
     display: none;
   }
 
   .finale-title,
-  .count,
-  .finale-date {
+  .finale-hindi {
     grid-column: 1;
   }
 
-  .waitlist,
-  .waitlist-done {
+  .waitlist {
     grid-column: 2;
     grid-row: 1 / span 3;
     align-self: center;
@@ -470,9 +448,9 @@ svg use {
   }
 }
 
-/* A short phone: no logo above the clock, everything a little closer */
+/* A short phone: no logo above the form, everything a little closer */
 @media (max-height: 40rem) and (max-aspect-ratio: 1/1) {
-  .finale-mark {
+  .finale-in:has(.waitlist:not([hidden])) .finale-mark {
     display: none;
   }
 
@@ -484,10 +462,6 @@ svg use {
   .waitlist,
   .waitlist-done {
     margin-top: 0.3rem;
-  }
-
-  .count b {
-    font-size: 2.3rem;
   }
 
   .field input {
@@ -511,12 +485,7 @@ svg use {
     letter-spacing: 0.16em;
   }
 
-  .finale-date,
   .waitlist-head {
-    letter-spacing: 0.18em;
-  }
-
-  .count small {
     letter-spacing: 0.18em;
   }
 }
@@ -527,6 +496,17 @@ svg use {
     width: min(100%, 46rem);
     zoom: 1.3;
   }
+}
+
+/* It lifts away like the shots do, when the teaser goes round again */
+.finale-in {
+  transition: opacity 1.2s ease, filter 1.2s ease, transform 1.3s var(--ease);
+}
+
+.is-leaving .finale-in {
+  opacity: 0;
+  filter: blur(14px);
+  transform: scale(1.03) translateY(-1.2%);
 }
 
 /* It comes up one line after another */

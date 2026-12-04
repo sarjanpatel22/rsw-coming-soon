@@ -294,7 +294,8 @@ window.rswSound = (() => {
     const BASS = { 0: 6, 6: 4, 10: 6 }; // step: length in steps
 
     let section = 'intro'; // intro (koto alone), break (koto and ticking hats), drop (everything)
-    let pending = null; // a section change waiting for the next beat
+    let pending = null; // a section change waiting for its place
+    let grid = 4; // the 16ths between those places: the beats, or from a turn to the drop after it, the bar lines
     let next = 0; // the time of the next unscheduled 16th
     let step = 0;
     let bar = 0;
@@ -333,10 +334,13 @@ window.rswSound = (() => {
       }
     }
 
+    // When the next bar starts
+    const nextBar = () => next + ((16 - step) % 16) * STEP;
+
     // Schedule every 16th that starts before `until`; a pending change lands on a beat
     function scheduleUntil(until) {
       while (next < until) {
-        if (pending && step % 4 === 0) {
+        if (pending && step % grid === 0) {
           pending(next);
           pending = null;
         }
@@ -358,6 +362,10 @@ window.rswSound = (() => {
       next = atTime;
       step = 0;
       bar = 0;
+      grid = 4;
+      pending = null; // and no riser: they're left over from before the sound was switched off
+      riser?.source.stop();
+      riser = null;
       section = startSection;
       droneTo(section === 'drop' ? 0 : 0.05, atTime);
     }
@@ -365,11 +373,18 @@ window.rswSound = (() => {
     // The teaser's moments
     function cue(kind) {
       const t = Math.max(now(), next - STEP); // about now, on the grid
-      if (kind === 'break') {
+      if (kind === 'break' || kind === 'turn') {
+        if (kind === 'turn') grid = 16;
         pending = (at) => {
           section = 'break';
           phrase = makePhrase(0.55);
           droneTo(0.05, at);
+          if (kind === 'turn') {
+            // the beat stops on a drum and the koto's home note, not on nothing
+            phrase[bar * 16] = { degree: 5, bend: 0 };
+            taiko(at, 0.8);
+            beat('hit', at);
+          }
         };
       } else if (kind === 'build') {
         // A riser: noise swept up through a band-pass until the drop
@@ -392,6 +407,7 @@ window.rswSound = (() => {
           section = 'drop';
           step = 0;
           bar = 0;
+          grid = 4;
           riff = makeRiff(); // a new riff every round
           droneTo(0, at);
           hiss(at, 'highpass', 4000, 0.22, 1.6, bus); // the crash
@@ -419,7 +435,7 @@ window.rswSound = (() => {
       if (next < t) next = t;
     };
 
-    return { master, begin, scheduleUntil, cue, taiko, resync, pulses, swish: { ctx, noise, out: master } };
+    return { master, begin, scheduleUntil, nextBar, cue, taiko, resync, pulses, swish: { ctx, noise, out: master } };
   }
 
   // ---------- Live: autoplay, the button, and the teaser's cues ----------
@@ -522,6 +538,8 @@ window.rswSound = (() => {
       }
       return due;
     },
+    // How many ms until the next bar is heard, so the pictures can change on it; without sound, half a bar
+    untilBar: () => 1000 * (on ? live.nextBar() - ctx.currentTime + (ctx.outputLatency || ctx.baseLatency || 0) : STEP * 8),
     // Called by ink.js as the teaser moves on
     cue(kind, key) {
       const again = where.rounds > 0;
@@ -529,6 +547,7 @@ window.rswSound = (() => {
       if (kind === 'paint') Object.assign(where, { opening: false, key, phase: 'paint' });
       if (kind === 'written') where.phase = 'written';
       if (kind === 'leave') where.phase = 'leaving';
+      if (kind === 'turn') Object.assign(where, { key: 'rsw', phase: 'paint' }); // the koto that leads back to RSW
       if (kind === 'written' && key === 'rsw') where.rounds++;
       if (!on) return;
       if (kind === 'open') {
@@ -539,7 +558,7 @@ window.rswSound = (() => {
         live.cue('open');
         if (key === 'rsw' && again) live.cue('break');
       }
-      if (kind === 'build') live.cue('build');
+      if (kind === 'build' || kind === 'turn') live.cue(kind);
       if (kind === 'written') {
         if (key === 'rsw') live.cue('drop');
         live.cue('hit');

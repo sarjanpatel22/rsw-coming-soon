@@ -1,26 +1,10 @@
 // ---------- RSW coming soon, India: the end ----------
-// The countdown to the launch and the waiting list. ink.js brings the end up after the three shots; this keeps
-// the clock ticking and sends each sign-up (name and email) to WAITLIST_URL.
+// The waiting list. ink.js brings the end up after the three shots; this sends each sign-up (name and email) to WAITLIST_URL.
 (() => {
-  // The launch: 1 February 2027, midnight in Ahmedabad (the same date as RSW TV)
-  const LAUNCH = Date.parse('2027-02-01T00:00:00+05:30');
   // Where sign-ups go: a Google Apps Script web app that adds each one to a sheet (~/work-5.5/rsw-waitlist)
   const WAITLIST_URL = '';
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const $ = (selector) => document.querySelector(selector);
-
-  // ---------- The countdown ----------
-  const units = Object.fromEntries([...document.querySelectorAll('.count [data-u]')].map((el) => [el.dataset.u, el]));
-  const two = (n) => String(n).padStart(2, '0');
-  function tick() {
-    const s = Math.max(0, Math.floor((LAUNCH - Date.now()) / 1000));
-    units.d.textContent = two(Math.floor(s / 86400));
-    units.h.textContent = two(Math.floor(s / 3600) % 24);
-    units.m.textContent = two(Math.floor(s / 60) % 60);
-    units.s.textContent = two(s % 60);
-  }
-  tick();
-  setInterval(tick, 250); // a quarter second, so the seconds turn over on time
 
   // ---------- The waiting list ----------
   const form = $('.waitlist');
