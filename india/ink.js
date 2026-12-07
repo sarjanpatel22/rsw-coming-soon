@@ -8,6 +8,78 @@
 // painted in by broad brush passes; the sun is brush strokes. Marigold and rose petals drift through it
 // all; music.js scores it: each picture changes on a bar line, and a whole round is 16 bars.
 // With reduced motion the end shows at once, and stays.
+
+// ---------- Blur by hand, where the browser won't ----------
+// Safari, so every iPhone, ignores a canvas's `filter`: there the ink's glow and the soft petals came out sharp. So
+// when a test blur doesn't spread, ink.js blurs by hand: three box blurs make the filter's Gaussian, on premultiplied
+// colour so soft edges don't darken. check.py compares it with Chrome's own blur.
+window.rswBlur = (() => {
+  const test = document.createElement('canvas');
+  test.width = test.height = 20;
+  const t = test.getContext('2d');
+  t.filter = 'blur(3px)';
+  t.fillRect(8, 8, 4, 4);
+  // A blur thins a small square's middle to about a quarter; safe from Safari's few-step noise on reads
+  const native = t.getImageData(10, 10, 1, 1).data[3] < 200;
+
+  // The widths of three box blurs that add up to a Gaussian of this sigma
+  function boxes(sigma) {
+    let lo = Math.floor(Math.sqrt(4 * sigma * sigma + 1));
+    if (lo % 2 === 0) lo--;
+    const m = Math.round((12 * sigma * sigma - 3 * lo * lo - 12 * lo - 9) / (-4 * lo - 4));
+    return [0, 1, 2].map((i) => (i < m ? lo : lo + 2));
+  }
+
+  // One box blur along the rows (step 4) or the columns (step w * 4); outside the canvas counts as clear
+  function pass(src, dst, count, lines, r, step, lineStep) {
+    const scale = 1 / (2 * r + 1);
+    for (let line = 0; line < lines; line++) {
+      for (let ch = 0; ch < 4; ch++) {
+        const o = line * lineStep + ch;
+        let sum = 0;
+        for (let k = 0; k <= r && k < count; k++) sum += src[o + k * step];
+        for (let i = 0; i < count; i++) {
+          dst[o + i * step] = sum * scale;
+          if (i + r + 1 < count) sum += src[o + (i + r + 1) * step];
+          if (i >= r) sum -= src[o + (i - r) * step];
+        }
+      }
+    }
+  }
+
+  // Blurs a canvas in place, as `filter: blur(sigma px)` would have
+  function blur(canvas, sigma) {
+    const { width: w, height: h } = canvas;
+    const g = canvas.getContext('2d');
+    const image = g.getImageData(0, 0, w, h);
+    const px = image.data;
+    const a = new Float32Array(px.length);
+    const b = new Float32Array(px.length);
+    for (let i = 0; i < px.length; i += 4) {
+      const k = px[i + 3] / 255;
+      a[i] = px[i] * k;
+      a[i + 1] = px[i + 1] * k;
+      a[i + 2] = px[i + 2] * k;
+      a[i + 3] = px[i + 3];
+    }
+    for (const size of boxes(sigma)) {
+      const r = (size - 1) / 2;
+      pass(a, b, w, h, r, 4, w * 4);
+      pass(b, a, h, w, r, w * 4, 4);
+    }
+    for (let i = 0; i < px.length; i += 4) {
+      const k = a[i + 3] > 0 ? 255 / a[i + 3] : 0;
+      px[i] = a[i] * k;
+      px[i + 1] = a[i + 1] * k;
+      px[i + 2] = a[i + 2] * k;
+      px[i + 3] = a[i + 3];
+    }
+    g.putImageData(image, 0, 0);
+  }
+
+  return { native, blur };
+})();
+
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
@@ -231,7 +303,8 @@
   // ---------- Smooth on a weak phone ----------
   // How strong a phone's graphics chip is can't be read ahead of time, so the page watches its own frames: when the
   // middle one of the last 120 takes longer than 22 ms (under ~45 a second), the next shot is painted with fewer
-  // pixels, up to twice.
+  // pixels, up to twice. Not at a steady 30 a second, though: that's a cap, not a weak chip. An iPhone holds a page to
+  // it in Low Power Mode or when warm, however few pixels it paints, so stepping down there only blurred the ink.
   // A phone that reports 2 GB of memory or less (Chrome tells) starts a step down.
   let density = (navigator.deviceMemory || 4) <= 2 ? 0.7 : 1;
   const frameGaps = [];
@@ -243,8 +316,9 @@
     if (gap > 0 && gap < 250) frameGaps.push(gap); // a pause (a hidden tab) isn't a slow frame
     if (frameGaps.length < 120) return;
     const middle = frameGaps.sort((a, b) => a - b)[60];
+    const capped = frameGaps[12] > 30 && frameGaps[108] < 37; // eight frames in ten 30-37 ms apart
     frameGaps.length = 0;
-    if (middle > 22 && density > 0.5) {
+    if (middle > 22 && density > 0.5 && !capped) {
       density *= 0.7;
       root.dataset.density = density.toFixed(2); // beginShot() remakes the canvases
     }
@@ -500,14 +574,20 @@
     return moved;
   }
 
-  // Once the ink is down it glows a little: a blurred copy drawn underneath
+  // Once the ink is down it glows a little: a blurred copy drawn underneath. Blurred by hand (rswBlur, on an iPhone),
+  // the copy is made small first, so the blur spans ~6 of its pixels: a glow has no fine detail, and compose() draws
+  // it back at full size.
   function makeGlow() {
+    const blur = Math.round(layout.brush * 0.45 * layout.dpr);
+    const shrink = rswBlur.native ? 1 : Math.max(1, blur / 6);
     const c = document.createElement('canvas');
-    c.width = ink.width;
-    c.height = ink.height;
+    c.width = Math.ceil(ink.width / shrink);
+    c.height = Math.ceil(ink.height / shrink);
     const g = c.getContext('2d');
-    g.filter = `blur(${Math.round(layout.brush * 0.45 * layout.dpr)}px)`;
-    g.drawImage(ink, 0, 0);
+    if (rswBlur.native) g.filter = `blur(${blur}px)`;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(ink, 0, 0, c.width, c.height);
+    if (!rswBlur.native) rswBlur.blur(c, blur / shrink);
     return c;
   }
 
@@ -649,6 +729,7 @@
           g.stroke();
         }
       }
+      if (blur && !rswBlur.native) rswBlur.blur(c, blur);
       return { canvas: c, pad };
     }),
   );
