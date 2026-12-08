@@ -302,9 +302,12 @@ window.rswBlur = (() => {
 
   // ---------- Smooth on a weak phone ----------
   // How strong a phone's graphics chip is can't be read ahead of time, so the page watches its own frames: when the
-  // middle one of the last 120 takes longer than 22 ms (under ~45 a second), the next shot is painted with fewer
+  // middle one of the last 120 takes longer than 30 ms (under ~33 a second), the next shot is painted with fewer
   // pixels, up to twice. Not at a steady 30 a second, though: that's a cap, not a weak chip. An iPhone holds a page to
   // it in Low Power Mode or when warm, however few pixels it paints, so stepping down there only blurred the ink.
+  // 40 or 45 a second is smooth too: a 120 Hz screen (a OnePlus Nord 5) showing every third refresh is 25 ms apart,
+  // a 90 Hz one every second 22 ms. The old 22 ms limit counted those as slow and blurred the sun's brush lines. On a
+  // 60 Hz screen frames are 17 or 33 ms apart, so the limit changes nothing there.
   // A phone that reports 2 GB of memory or less (Chrome tells) starts a step down.
   let density = (navigator.deviceMemory || 4) <= 2 ? 0.7 : 1;
   const frameGaps = [];
@@ -318,7 +321,7 @@ window.rswBlur = (() => {
     const middle = frameGaps.sort((a, b) => a - b)[60];
     const capped = frameGaps[12] > 30 && frameGaps[108] < 37; // eight frames in ten 30-37 ms apart
     frameGaps.length = 0;
-    if (middle > 22 && density > 0.5 && !capped) {
+    if (middle > 30 && density > 0.5 && !capped) {
       density *= 0.7;
       root.dataset.density = density.toFixed(2); // beginShot() remakes the canvases
     }

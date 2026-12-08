@@ -64,7 +64,10 @@ svg use {
   }
 }
 
-@media (max-width: 22.5rem) {
+/* The name goes only where it and the sound button can't share the row: 352px and under (a folded Galaxy Fold, an
+   old iPhone SE). A 360px Android, or a bigger phone set to large text, has room: .brand above overrides the
+   main page's 360px rule in styles.css */
+@media (max-width: 22rem) {
   .brand {
     display: none;
   }
