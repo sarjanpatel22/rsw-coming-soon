@@ -36,8 +36,9 @@ svg use {
   width: auto;
   aspect-ratio: 480.43 / 629.73;
   margin-right: 0;
-  fill: var(--red);
+  fill: url(#rsw-shine) var(--red); /* red, with a band of light crossing it every 4 s (index.html) */
   stroke: var(--red);
+  animation: breathe-mark 4s ease-in-out infinite; /* it breathes, slowly, while it waits for the tap */
 }
 
 .brand {
@@ -113,6 +114,29 @@ svg use {
 .is-leaving .eye {
   opacity: 0 !important;
   transition: opacity 0.9s ease;
+}
+
+/* The painting and its eye together: the RSW logo breathes, slowly, from when it's painted until it lifts away */
+.art {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% var(--cy, 42%); /* the art's middle (ink.js) */
+}
+
+.is-rsw.is-written .art {
+  animation: breathe-art 4s ease-in-out infinite;
+}
+
+@keyframes breathe-mark {
+  50% {
+    scale: 1.06;
+  }
+}
+
+@keyframes breathe-art {
+  50% {
+    scale: 1.045;
+  }
 }
 
 @keyframes eye {

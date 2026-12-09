@@ -82,6 +82,7 @@ window.rswBlur = (() => {
 
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) document.getElementById('rsw-shine')?.ownerSVGElement?.pauseAnimations(); // the gate's logo: no glint
   const root = document.documentElement;
   const $ = (selector) => document.querySelector(selector);
   const push = $('.push');
@@ -302,12 +303,10 @@ window.rswBlur = (() => {
 
   // ---------- Smooth on a weak phone ----------
   // How strong a phone's graphics chip is can't be read ahead of time, so the page watches its own frames: when the
-  // middle one of the last 120 takes longer than 30 ms (under ~33 a second), the next shot is painted with fewer
-  // pixels, up to twice. Not at a steady 30 a second, though: that's a cap, not a weak chip. An iPhone holds a page to
-  // it in Low Power Mode or when warm, however few pixels it paints, so stepping down there only blurred the ink.
-  // 40 or 45 a second is smooth too: a 120 Hz screen (a OnePlus Nord 5) showing every third refresh is 25 ms apart,
-  // a 90 Hz one every second 22 ms. The old 22 ms limit counted those as slow and blurred the sun's brush lines. On a
-  // 60 Hz screen frames are 17 or 33 ms apart, so the limit changes nothing there.
+  // middle one of the last 120 takes longer than 40 ms (under 25 a second), the next shot is painted with fewer
+  // pixels, up to twice. 30 a second is smooth enough for slow ink, and fewer pixels blur its brush lines. A 60 Hz
+  // screen (an iPhone 11) that misses refreshes shows frames 33 ms apart, often with a 50 ms one between; Low Power
+  // Mode caps an iPhone at 30; a 120 Hz Nord 5 runs at 40. The old limits (22, then 30 ms) blurred the sun on these.
   // A phone that reports 2 GB of memory or less (Chrome tells) starts a step down.
   let density = (navigator.deviceMemory || 4) <= 2 ? 0.7 : 1;
   const frameGaps = [];
@@ -319,9 +318,8 @@ window.rswBlur = (() => {
     if (gap > 0 && gap < 250) frameGaps.push(gap); // a pause (a hidden tab) isn't a slow frame
     if (frameGaps.length < 120) return;
     const middle = frameGaps.sort((a, b) => a - b)[60];
-    const capped = frameGaps[12] > 30 && frameGaps[108] < 37; // eight frames in ten 30-37 ms apart
     frameGaps.length = 0;
-    if (middle > 30 && density > 0.5 && !capped) {
+    if (middle > 40 && density > 0.5) {
       density *= 0.7;
       root.dataset.density = density.toFixed(2); // beginShot() remakes the canvases
     }
@@ -614,6 +612,7 @@ window.rswBlur = (() => {
     // A clean canvas comes back sharp at once, not fading in from the last shot's smoke
     view.style.transition = 'none';
     root.classList.remove('is-written', 'is-leaving', 'is-lit');
+    root.classList.toggle('is-rsw', key === 'rsw'); // the logo breathes while it's up (india.css)
     void view.offsetWidth;
     view.style.transition = '';
     if (!repaint) rswSound.cue('paint', key);
@@ -667,8 +666,11 @@ window.rswBlur = (() => {
       // a glint a third of the logo wide: sized by the broad mask brushes, it washed the whole logo pale
       const band = Math.max(Math.min(layout.brush * 3.5, H * 0.14), 36);
       const light = g.createLinearGradient(x - band * 0.94, y - band * 0.34, x + band * 0.94, y + band * 0.34);
+      const peak = shot.key === 'rsw' ? 0.85 : 0.42; // the RSW logo shines: a bright glint with a hot middle, like the gate's
       light.addColorStop(0, 'rgb(255 214 196 / 0)');
-      light.addColorStop(0.5, 'rgb(255 214 196 / 0.42)');
+      light.addColorStop(0.32, `rgb(255 214 196 / ${(peak * 0.2).toFixed(2)})`);
+      light.addColorStop(0.5, `rgb(255 226 212 / ${peak})`);
+      light.addColorStop(0.68, `rgb(255 214 196 / ${(peak * 0.2).toFixed(2)})`);
       light.addColorStop(1, 'rgb(255 214 196 / 0)');
       g.globalCompositeOperation = 'source-atop'; // only where there's ink
       g.fillStyle = light;
