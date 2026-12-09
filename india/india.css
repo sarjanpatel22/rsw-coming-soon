@@ -116,26 +116,16 @@ svg use {
   transition: opacity 0.9s ease;
 }
 
-/* The painting and its eye together: the RSW logo breathes, slowly, from when it's painted until it lifts away */
+/* The painting and its eye together: ink.js scales it, so the RSW logo breathes with the beat once it's painted */
 .art {
   position: absolute;
   inset: 0;
   transform-origin: 50% var(--cy, 42%); /* the art's middle (ink.js) */
 }
 
-.is-rsw.is-written .art {
-  animation: breathe-art 4s ease-in-out infinite;
-}
-
 @keyframes breathe-mark {
   50% {
     scale: 1.06;
-  }
-}
-
-@keyframes breathe-art {
-  50% {
-    scale: 1.045;
   }
 }
 

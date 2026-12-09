@@ -87,6 +87,7 @@ window.rswBlur = (() => {
   const $ = (selector) => document.querySelector(selector);
   const push = $('.push');
   const view = $('.ink');
+  const art = $('.art'); // the painting and its eye: the RSW logo breathes with the beat
   const glowOnBeat = $('.beat');
   const eye = $('.eye');
   const end = $('.finale');
@@ -612,7 +613,6 @@ window.rswBlur = (() => {
     // A clean canvas comes back sharp at once, not fading in from the last shot's smoke
     view.style.transition = 'none';
     root.classList.remove('is-written', 'is-leaving', 'is-lit');
-    root.classList.toggle('is-rsw', key === 'rsw'); // the logo breathes while it's up (india.css)
     void view.offsetWidth;
     view.style.transition = '';
     if (!repaint) rswSound.cue('paint', key);
@@ -1020,6 +1020,12 @@ window.rswBlur = (() => {
     breath += (beat - breath) * (1 - Math.exp(-dt * 9));
     glowOnBeat.style.opacity = Math.min(0.5, breath * 0.4).toFixed(3);
     eye?.style.setProperty('--b', Math.min(1.2, breath).toFixed(3)); // the eye burns brighter on the beat
+    // The RSW logo breathes with the beat: it swells on each kick and eases back, with the red light behind it.
+    // With no beat to follow (sound off) it breathes slowly, once every 4 s
+    if (shot?.key === 'rsw' && shot.phase !== 'paint') {
+      const swell = sound ? Math.min(1.2, breath) : (1 - Math.cos(((clock - shot.writtenAt) / 4000) * Math.PI * 2)) / 2;
+      art.style.scale = (1 + swell * (sound ? 0.055 : 0.045)).toFixed(4); // a kick lifts it about as far as the slow breath
+    } else if (art.style.scale) art.style.scale = '';
     // No drop heard (the sound is off, or it never came): the eye opens a moment after the paint anyway
     if (shot?.phase === 'written' && !shot.lit && clock - shot.writtenAt > (sound ? 2600 : 450)) light();
 
